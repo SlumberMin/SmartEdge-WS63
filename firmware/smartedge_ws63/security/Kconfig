@@ -1,0 +1,45 @@
+menu "SmartEdge Security Node Configuration"
+
+    config SECURITY_NODE_ADDR
+        int "Security node address"
+        default 4
+        range 1 15
+
+    config SECURITY_DOOR_PIN
+        int "Door magnetic sensor GPIO"
+        default 2
+
+    config SECURITY_SMOKE_PIN
+        int "Smoke sensor digital GPIO"
+        default 10
+
+    config SECURITY_WATER_PIN
+        int "Water leak LM393 GPIO"
+        default 13
+
+    config SECURITY_BUTTON_PIN
+        int "Self-reset alarm button GPIO"
+        default 11
+
+    config SECURITY_BUZZER_PIN
+        int "Local buzzer GPIO"
+        default 5
+
+    config SECURITY_SMOKE_ACTIVE_HIGH
+        bool "Smoke alarm active high"
+        default y
+
+    config SECURITY_WATER_ACTIVE_HIGH
+        bool "Water alarm active high"
+        default n
+
+    config SECURITY_BUZZER_ACTIVE_HIGH
+        bool "Buzzer active high"
+        default y
+
+    config SECURITY_DEBOUNCE_COUNT
+        int "Input debounce stable sample count"
+        default 3
+        range 1 10
+
+endmenu

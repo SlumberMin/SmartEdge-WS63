@@ -1,0 +1,133 @@
+#==============================================================================
+# SmartEdge Appliance Control Node (jdkzjd, WS63E)
+#
+# Latest hardware notes:
+#   GPIO0  -> IR TX1 (Inf1, S8550 high-side driver, active low)
+#   GPIO8  -> IR TX2 (Inf2, S8550 high-side driver, active low)
+#   GPIO10 -> IR RX (VS1838B)
+#   GPIO2  -> Relay 4
+#   GPIO3  -> Relay 3
+#   GPIO6  -> Relay 2
+#   GPIO7  -> Relay 1
+#   GPIO5  -> Address switch bit0
+#   GPIO9  -> Address switch bit1
+#   GPIO11 -> Key 2
+#   GPIO12 -> Key 1
+#   GPIO13 -> Key 3
+#   GPIO14 -> Key 4
+#   GPIO15 -> RS485 TX (UART1_TX)
+#   GPIO16 -> RS485 RX (UART1_RX)
+#==============================================================================
+
+menu "SmartEdge Appliance Control Node (jdkzjd)"
+
+    config JDKZJD_NODE_ADDR
+        int "Base node address"
+        default 3
+        range 1 15
+        help
+            Base SLE node address. Address switches can be used by later
+            firmware to derive a physical node address.
+
+    config JDKZJD_RELAY1_PIN
+        int "Relay 1 GPIO"
+        default 7
+
+    config JDKZJD_RELAY2_PIN
+        int "Relay 2 GPIO"
+        default 6
+
+    config JDKZJD_RELAY3_PIN
+        int "Relay 3 GPIO"
+        default 3
+
+    config JDKZJD_RELAY4_PIN
+        int "Relay 4 GPIO"
+        default 2
+
+    config JDKZJD_IR_TX1_PIN
+        int "IR transmitter 1 GPIO"
+        default 0
+        help
+            Inf1 / IR1 input. Current hardware uses GPIO0.
+
+    config JDKZJD_IR_TX2_PIN
+        int "IR transmitter 2 GPIO"
+        default 8
+        help
+            Inf2 / IR2 input. Current hardware uses GPIO8.
+
+    config JDKZJD_IR_RX_PIN
+        int "IR receiver GPIO"
+        default 10
+        help
+            VS1838B infrared receiver input.
+
+    config JDKZJD_IR_TX_ACTIVE_LEVEL_LOW
+        bool "IR TX active low"
+        default y
+        help
+            The S8550 high-side IR LED driver turns on when the GPIO input is
+            low. Disable this only if a later board changes to active-high IR.
+
+    config JDKZJD_ADDR_SW_BIT0_PIN
+        int "Address switch bit0 GPIO"
+        default 5
+
+    config JDKZJD_ADDR_SW_BIT1_PIN
+        int "Address switch bit1 GPIO"
+        default 9
+
+    config JDKZJD_KEY_ACTIVE_LEVEL_LOW
+        bool "Keys active low"
+        default y
+
+    config JDKZJD_KEY1_PIN
+        int "Key 1 GPIO"
+        default 12
+
+    config JDKZJD_KEY2_PIN
+        int "Key 2 GPIO"
+        default 11
+
+    config JDKZJD_KEY3_PIN
+        int "Key 3 GPIO"
+        default 13
+
+    config JDKZJD_KEY4_PIN
+        int "Key 4 GPIO"
+        default 14
+
+    config JDKZJD_RS485_ENABLE
+        bool "Enable RS485"
+        default y
+        help
+            Enable SP3485 RS485 UART pins. Demo TX is manual only and is
+            triggered by the gateway UI test button.
+
+    config JDKZJD_RS485_UART_BUS
+        int "RS485 UART bus ID"
+        default 1
+        depends on JDKZJD_RS485_ENABLE
+
+    config JDKZJD_RS485_TX_PIN
+        int "RS485 TX GPIO"
+        default 15
+        depends on JDKZJD_RS485_ENABLE
+
+    config JDKZJD_RS485_RX_PIN
+        int "RS485 RX GPIO"
+        default 16
+        depends on JDKZJD_RS485_ENABLE
+
+    config JDKZJD_RS485_PIN_MODE
+        int "RS485 UART pin mode"
+        default 1
+        depends on JDKZJD_RS485_ENABLE
+
+    config JDKZJD_RS485_BAUDRATE
+        int "RS485 baudrate"
+        default 9600
+        depends on JDKZJD_RS485_ENABLE
+
+endmenu

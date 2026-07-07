@@ -1,0 +1,612 @@
+#==============================================================================
+# SmartHome Gateway UI Configuration (WS63 + LVGL 9.3)
+#
+# Pin assignments: user-confirmed latest gateway hardware (2026-07-01)
+#
+# GPIO_00 -> BUZZ/PWM0        GPIO_08 -> LCD RST
+# GPIO_01 -> PWM amplifier    GPIO_09 -> LCD MOSI / SD MOSI
+# GPIO_02 -> LCD BL           GPIO_10 -> LCD CS
+# GPIO_03 -> SD MISO          GPIO_11 -> LCD DC
+# GPIO_04 -> KEY2             GPIO_12 -> Touch INT / PAJ INT
+# GPIO_05 -> Runhe tricolor LED GPIO_13 -> SD CS
+# GPIO_06 -> KEY1             GPIO_14 -> KEY3
+# GPIO_07 -> LCD SCK / SD CLK
+#==============================================================================
+
+# LCD Display (ST7789, SPI)
+# SPI bus: MOSI=GPIO09, SCK=GPIO07, CS=GPIO10, DC=GPIO11, RST=GPIO08, BL=GPIO02
+# SD card shares MOSI/SCK and uses independent CS.
+
+config LCD_SUPPORT
+    bool "Enable LCD display (ST7789, SPI)"
+    default y
+
+if LCD_SUPPORT
+
+menu "LCD Pin Configuration"
+
+    config LCD_SPI_DATA_PIN
+        int "SPI MOSI pin (GPIO)"
+        default 9
+        help
+            GPIO_09: LCDMOSI, shared with SD card MOSI.
+
+    config LCD_SPI_CLK_PIN
+        int "SPI CLK pin (GPIO)"
+        default 7
+        help
+            GPIO_07: LCDSCK, shared with SD card CLK.
+
+    config LCD_CS_PIN
+        int "LCD CS pin (GPIO)"
+        default 10
+        help
+            GPIO_10: LCD CS, dedicated (not shared with I2C).
+
+    config LCD_RST_PIN
+        int "LCD RST pin (GPIO)"
+        default 8
+        help
+            GPIO_08: LCD reset, active low.
+
+    config LCD_RS_PIN
+        int "LCD RS/DC pin (GPIO)"
+        default 11
+        help
+            GPIO_11: LCD data/command select.
+
+    config LCD_BL_PIN
+        int "LCD backlight pin (GPIO)"
+        default 2
+        help
+            GPIO_02: LCD backlight control.
+
+    config LCD_BL_PWM_CHANNEL
+        int "LCD backlight PWM channel"
+        default 2
+        help
+            GPIO_02 maps to PWM2 in PIN_MODE_1 on the latest gateway hardware.
+
+    config LCD_BL_PWM_GROUP_ID
+        int "LCD backlight PWM group ID"
+        default 2
+        help
+            Keep this group independent from buzzer PWM0 and audio PWM1.
+
+    config LCD_SPI_BUS_ID
+        int "SPI bus ID"
+        default 0
+
+    config LCD_SPI_FREQ
+        int "SPI frequency (MHz)"
+        default 10
+
+endmenu
+
+menu "LCD SPI DMA Experiment"
+
+    config LCD_SPI_DMA_EXPERIMENTAL
+        bool "Enable experimental LCD SPI DMA"
+        default n
+        depends on SPI_SUPPORT_DMA
+        help
+            Experimental only. Keep disabled for competition demos unless
+            long-run tested with LVGL, WiFi, SLE and SD enabled.
+
+    config LCD_SPI_DMA_THRESHOLD
+        int "LCD SPI DMA threshold bytes"
+        default 512
+        depends on LCD_SPI_DMA_EXPERIMENTAL
+        help
+            Pixel chunks greater than or equal to this size try DMA mode.
+            Small LCD commands always stay in polling mode.
+
+endmenu
+
+menu "LCD Resolution"
+
+    config LCD_WIDTH
+        int
+        default 240
+
+    config LCD_HEIGHT
+        int
+        default 296
+
+endmenu
+
+    config LCD_DEBUG
+        bool "Enable LCD debug output"
+        default n
+
+endif  # LCD_SUPPORT
+
+# ── Touch Panel (CST816S, I2C) ──────────────────────────────────────────────
+# I2C: SCL=GPIO16, SDA=GPIO15
+# INT=GPIO12 (与PAJ7620中断共享)
+# 与PAJ7620U2手势传感器共享I2C总线和中断线
+
+menu "Touch Panel (CST816S)"
+
+    config TOUCH_SUPPORT
+        bool "Enable capacitive touch (CST816S)"
+        default y
+
+    config TOUCH_I2C_BUS_ID
+        int "I2C bus ID"
+        default 1
+        depends on TOUCH_SUPPORT
+
+    config TOUCH_I2C_SCL_PIN
+        int "I2C SCL pin (GPIO)"
+        default 16
+        depends on TOUCH_SUPPORT
+        help
+            GPIO_16: SCL, shared with PAJ7620U2.
+
+    config TOUCH_I2C_SDA_PIN
+        int "I2C SDA pin (GPIO)"
+        default 15
+        depends on TOUCH_SUPPORT
+        help
+            GPIO_15: SDA, shared with PAJ7620U2.
+
+    config TOUCH_INT_PIN
+        int "Touch INT pin (GPIO)"
+        default 12
+        depends on TOUCH_SUPPORT
+        help
+            GPIO_12: Touch interrupt, shared with PAJ7620U2 INT.
+
+    config TOUCH_ADDR
+        hex "I2C address (7-bit)"
+        default 0x15
+        depends on TOUCH_SUPPORT
+
+endmenu
+
+# ── PAJ7620U2 Gesture Sensor (I2C) ──────────────────────────────────────────
+# I2C: SCL=GPIO16, SDA=GPIO15 (与触摸共享)
+# INT=GPIO12 (与触摸中断共享)
+
+menu "Gesture Sensor (PAJ7620U2)"
+
+    config GESTURE_ENABLE
+        bool "Enable PAJ7620U2 gesture sensor"
+        default y
+        help
+            PAJ7620U2 gesture recognition on shared I2C bus.
+            Shares I2C (SCL=GPIO16, SDA=GPIO15) and INT (GPIO12) with touch.
+
+    config GESTURE_INT_PIN
+        int "Gesture INT pin (GPIO)"
+        default 12
+        depends on GESTURE_ENABLE
+
+    config GESTURE_I2C_BAUDRATE
+        int "Gesture I2C baudrate"
+        default 100000
+        range 10000 400000
+        depends on GESTURE_ENABLE
+        help
+            PAJ7620U2 is more reliable at 100 kHz on the shared touch I2C bus.
+
+    config GESTURE_POLL_INTERVAL_MS
+        int "Gesture auto poll interval (ms)"
+        default 180
+        range 80 1000
+        depends on GESTURE_ENABLE
+        help
+            Used by the gateway Gesture Auto mode. Keep it low enough for demos
+            but high enough to avoid disturbing touch and LVGL.
+
+    config GESTURE_USE_INT_PIN
+        bool "Use PAJ7620U2 INT pin before polling"
+        default n
+        depends on GESTURE_ENABLE
+        help
+            Disabled by default because GPIO12 is shared with the touch INT line.
+
+    config GESTURE_DEBUG_ENABLE
+        bool "Enable PAJ7620U2 verbose debug logs"
+        default n
+        depends on GESTURE_ENABLE
+        help
+            Prints extra no-gesture polling logs. Gesture hits and init failures
+            are always printed even when this is disabled.
+
+endmenu
+
+# ── SD Card (SPI) ────────────────────────────────────────────────────────────
+# SPI: MOSI=GPIO09, CLK=GPIO07, MISO=GPIO03, CS=GPIO13
+# 与LCD共享 MOSI/SCK，各自独立CS
+
+config SD_CARD_ENABLE
+    bool "Enable SD card (SPI)"
+    default y
+    help
+        SD card on shared SPI bus. CS=GPIO13, MISO=GPIO03.
+
+config SD_CS_PIN
+    int "SD card CS pin (GPIO)"
+    default 13
+    depends on SD_CARD_ENABLE
+
+config SD_MISO_PIN
+    int "SD card MISO pin (GPIO)"
+    default 3
+    depends on SD_CARD_ENABLE
+
+config GATEWAY_SD_STORAGE_ENABLE
+    bool "Enable SD storage service"
+    default y
+    depends on SD_CARD_ENABLE
+    help
+        Minimal gateway data storage entry point. The first version reports
+        clear failures when no filesystem is available, instead of blocking
+        boot or faking successful writes.
+
+config GATEWAY_SD_FATFS_ENABLE
+    bool "Enable SD FatFs resource filesystem"
+    default y
+    depends on GATEWAY_SD_STORAGE_ENABLE
+    help
+        Mount a FAT16/FAT32 SD card through the local Elm-Chan FatFs port.
+        This is used for theme images, WAV/audio assets and PC-copyable files.
+
+config GATEWAY_SD_THEME_ENABLE
+    bool "Enable SD theme resource manager"
+    default y
+    depends on GATEWAY_SD_FATFS_ENABLE && LCD_SUPPORT
+    help
+        Load theme metadata from 0:/smartedge/theme/active/theme.json.
+        The first implementation validates theme files and reports status;
+        wallpaper rendering is added in a later step.
+
+# Buzzer
+# Latest hardware routes BUZZ to GPIO0/PWM0.
+
+config BUZZER_ENABLE
+    bool "Enable buzzer"
+    default y
+
+config BUZZER_PIN
+    int "Buzzer GPIO pin"
+    default 0
+    depends on BUZZER_ENABLE
+
+config BUZZER_PWM_CHANNEL
+    int "Buzzer PWM channel"
+    default 0
+    depends on BUZZER_ENABLE
+    help
+        Latest gateway hardware routes BUZZ to GPIO0/PWM0.
+
+config BUZZER_PWM_GROUP_ID
+    int "Buzzer PWM group ID"
+    default 0
+    depends on BUZZER_ENABLE
+    help
+        Keep this separate from the PWM amplifier group.
+
+config BUZZER_IDLE_LEVEL
+    int "Buzzer idle GPIO level"
+    default 0
+    range 0 1
+    depends on BUZZER_ENABLE
+    help
+        Level driven after PWM stops. Use 0 for active-high buzzer circuits,
+        or 1 if the hardware is active-low.
+
+# PWM Audio (WT1312 amplifier)
+# Latest hardware routes PWM amplifier input to GPIO1.
+
+config AUDIO_ENABLE
+    bool "Enable PWM audio output (WT1312)"
+    default y
+    help
+        PWM audio via GPIO_01 → WT1312 amplifier → speaker.
+
+config AUDIO_PWM_PIN
+    int "Audio PWM pin (GPIO)"
+    default 1
+    depends on AUDIO_ENABLE
+
+config AUDIO_PWM_CHANNEL
+    int "Audio PWM channel"
+    default 1
+    depends on AUDIO_ENABLE
+    help
+        GPIO_01 maps to PWM1 in PIN_MODE_1 on the latest gateway hardware.
+
+config AUDIO_PWM_GROUP_ID
+    int "Audio PWM group ID"
+    default 1
+    depends on AUDIO_ENABLE
+    help
+        Keep this group independent from buzzer PWM0 and LCD backlight PWM2.
+
+config AUDIO_PWM_CARRIER_HZ
+    int "Audio PWM carrier frequency"
+    default 48000
+    range 1000 65000
+    depends on AUDIO_ENABLE
+    help
+        PWM carrier sent to the WT1312 amplifier input. Keep it inside the
+        amplifier input range; 32 kHz, 40 kHz and 48 kHz are useful test points.
+
+config AUDIO_PWM_VOLUME_PERCENT
+    int "Audio PWM voice volume percent"
+    default 55
+    range 1 100
+    depends on AUDIO_ENABLE
+    help
+        Scales unsigned 8-bit PCM samples around 50 percent duty to reduce
+        clipping and audible distortion on simple PWM audio hardware.
+
+config AUDIO_PWM_SMOOTH_SHIFT
+    int "Audio PWM sample smoothing shift"
+    default 0
+    range 0 4
+    depends on AUDIO_ENABLE
+    help
+        0 disables smoothing. 1 keeps the voice clearer than heavy filtering
+        while reducing abrupt duty jumps on simple PWM speaker drivers.
+
+config AUDIO_PWM_UPDATE_DEADBAND
+    int "Audio PWM duty update deadband"
+    default 0
+    range 0 16
+    depends on AUDIO_ENABLE
+    help
+        Skip a PWM config update when the duty change is within this many PWM
+        clock cycles. Use 0 for best fidelity; 1-2 can reduce update pressure.
+
+config AUDIO_PWM_USE_PRELOAD
+    bool "Use PWM preload for voice sample updates"
+    default y
+    depends on AUDIO_ENABLE && PWM_PRELOAD
+    help
+        Enable by default for single-wire WT1312 voice output. Preload applies
+        duty changes on a PWM period boundary and avoids counter-refresh clicks
+        while the 8 kHz PCM task updates sample duty.
+
+config GATEWAY_AUDIO_VOICE_ENABLE
+    bool "Enable SD voice prompt manager"
+    default y
+    depends on AUDIO_ENABLE && GATEWAY_SD_FATFS_ENABLE
+    help
+        Map gateway events to raw 8 kHz unsigned 8-bit PCM files on SD card
+        and play them through the PWM amplifier. Missing files only report
+        asset_missing; they do not play the old PWM test tone.
+
+config AUDIO_VOICE_SAMPLE_RATE_HZ
+    int "Voice PCM sample rate"
+    default 8000
+    range 4000 12000
+    depends on GATEWAY_AUDIO_VOICE_ENABLE
+    help
+        Raw PCM sample rate. The SD voice files must use the same rate.
+
+config AUDIO_VOICE_TASK_PRIORITY
+    int "Voice playback task priority"
+    default 5
+    range 3 12
+    depends on GATEWAY_AUDIO_VOICE_ENABLE
+    help
+        Lower values usually mean higher scheduling priority on LiteOS.
+
+# User Keys
+# KEY1=GPIO06, KEY2=GPIO04, KEY3=GPIO14
+
+config KEYS_ENABLE
+    bool "Enable user keys"
+    default y
+
+config KEY1_PIN
+    int "KEY1 GPIO pin"
+    default 6
+    depends on KEYS_ENABLE
+
+config KEY2_PIN
+    int "KEY2 GPIO pin"
+    default 4
+    depends on KEYS_ENABLE
+
+config KEY3_PIN
+    int "KEY3 GPIO pin"
+    default 14
+    depends on KEYS_ENABLE
+
+config GATEWAY_PERIPHERAL_TEST_ENABLE
+    bool "Enable gateway peripheral test buttons"
+    default y
+    help
+        Enables UI/API demo actions for SD probe, PAJ7620U2 read, PWM audio,
+        buzzer and tricolor LED. Disable this for a leaner competition build
+        after hardware bring-up is complete.
+
+# ── WiFi + MQTT Cloud Bridge ─────────────────────────────────────────────────
+
+menu "Radar Presence"
+
+    config GATEWAY_RADAR_ENABLE
+        bool "Enable radar human presence detection"
+        default y
+        depends on RADAR_SERVICE && RADAR_PLT_SLP
+        help
+            Use the WS63 SLP radar service to detect human presence. The
+            radar callback only records target state; scene execution is
+            deferred to the gateway main loop to avoid blocking the radar
+            service thread.
+
+    config GATEWAY_RADAR_SCENE_ENABLE
+        bool "Link radar presence to gateway scenes"
+        default y
+        depends on GATEWAY_RADAR_ENABLE
+
+    config GATEWAY_RADAR_PRESENT_SCENE_ID
+        int "Scene ID when human presence is detected"
+        default 1
+        range 0 4
+        depends on GATEWAY_RADAR_SCENE_ENABLE
+        help
+            0 disables scene execution. Default 1 is Home.
+
+    config GATEWAY_RADAR_EMPTY_SCENE_ID
+        int "Scene ID when no human presence is detected"
+        default 2
+        range 0 4
+        depends on GATEWAY_RADAR_SCENE_ENABLE
+        help
+            0 disables scene execution. Default 2 is Away.
+
+    config GATEWAY_RADAR_SCENE_COOLDOWN_MS
+        int "Minimum interval between radar scene executions (ms)"
+        default 20000
+        range 0 600000
+        depends on GATEWAY_RADAR_SCENE_ENABLE
+        help
+            Prevents repeated scene switching when radar presence changes
+            rapidly during demos. Set 0 to disable cooldown.
+
+endmenu
+
+menu "WiFi + MQTT Bridge"
+
+    config GATEWAY_MQTT_ENABLE
+        bool "Enable WiFi + MQTT cloud bridge"
+        default y
+
+    config GATEWAY_MQTT_WIFI_SSID
+        string "WiFi SSID"
+        default ""
+        depends on GATEWAY_MQTT_ENABLE
+
+    config GATEWAY_MQTT_WIFI_PSK
+        string "WiFi password"
+        default ""
+        depends on GATEWAY_MQTT_ENABLE
+
+    config GATEWAY_MQTT_BROKER_URI
+        string "MQTT broker URI"
+        default ""
+        depends on GATEWAY_MQTT_ENABLE
+        help
+            Full URI with scheme, e.g. tcp://broker.example.com:1883
+
+    config GATEWAY_MQTT_CLIENT_ID
+        string "MQTT client ID"
+        default "ws63_gateway"
+        depends on GATEWAY_MQTT_ENABLE
+
+    config GATEWAY_MQTT_USERNAME
+        string "MQTT username"
+        default ""
+        depends on GATEWAY_MQTT_ENABLE
+
+    config GATEWAY_MQTT_PASSWORD
+        string "MQTT password"
+        default ""
+        depends on GATEWAY_MQTT_ENABLE
+
+    config GATEWAY_MQTT_REPORT_TOPIC
+        string "Publish topic (state report)"
+        default "gateway/ws63/report"
+        depends on GATEWAY_MQTT_ENABLE
+
+    config GATEWAY_MQTT_COMMAND_TOPIC
+        string "Subscribe topic (commands)"
+        default "gateway/ws63/cmd/#"
+        depends on GATEWAY_MQTT_ENABLE
+
+    config GATEWAY_MQTT_QOS
+        int "QoS level"
+        default 1
+        range 0 1
+        depends on GATEWAY_MQTT_ENABLE
+
+endmenu
+
+# ── HTTP Web Server ──────────────────────────────────────────────────────
+
+menu "HTTP Web Server"
+
+    config GATEWAY_HTTP_ENABLE
+        bool "Enable HTTP API/web control"
+        default y
+        help
+            New trim switch for the gateway HTTP server. Keep enabled for
+            LAN browser/App HTTP control. It only needs WiFi/network, not
+            the cloud MQTT bridge; disable to save code and task stack.
+
+    config GATEWAY_WEB_ENABLE
+        bool "Legacy HTTP web server switch"
+        default y
+        depends on GATEWAY_HTTP_ENABLE
+        help
+            启动轻量HTTP服务器, 同WiFi下浏览器访问控制。
+            仅需~5KB SRAM, WiFi连接后自动启动。
+
+    config GATEWAY_WEB_PORT
+        int "HTTP server port"
+        default 80
+        depends on GATEWAY_WEB_ENABLE
+
+endmenu
+
+# ── BLE Gateway (Optional) ───────────────────────────────────────────────────
+
+menu "Network Time Sync"
+
+    config GATEWAY_TIME_SYNC_ENABLE
+        bool "Enable SNTP time sync"
+        default y
+        depends on GATEWAY_HTTP_ENABLE || GATEWAY_MQTT_ENABLE
+        help
+            Synchronize gateway local time through SNTP after WiFi is online.
+            Status bar falls back to local tick time if sync fails.
+
+    config GATEWAY_TIME_NTP_SERVER
+        string "NTP server IPv4 address"
+        default "203.107.6.88"
+        depends on GATEWAY_TIME_SYNC_ENABLE
+        help
+            Use an IPv4 address in the first version to avoid DNS issues.
+
+    config GATEWAY_TIMEZONE_OFFSET_MIN
+        int "Timezone offset minutes"
+        default 480
+        depends on GATEWAY_TIME_SYNC_ENABLE
+        help
+            Beijing time is UTC+8, so the default is 480 minutes.
+
+endmenu
+
+menu "Latency Diagnostics"
+
+    config GATEWAY_LATENCY_LOG_ENABLE
+        bool "Enable lightweight latency logs"
+        default y
+        help
+            Print unified low-cost timing logs for key gateway interaction
+            paths. The first stage traces UI events and HTTP requests; later
+            stages can reuse the same helper for SLE, MQTT, SD, gesture and
+            audio paths.
+
+endmenu
+
+config GATEWAY_BLE_ENABLE
+    bool "Enable BLE phone bridge/provisioning"
+    default y
+    help
+        Optional BLE GATT server for phone control/provisioning. Heart-rate
+        scanning is controlled separately by GATEWAY_HEART_RATE_ENABLE.
+
+config GATEWAY_HEART_RATE_ENABLE
+    bool "Enable BLE heart-rate monitor"
+    default y
+    depends on GATEWAY_BLE_ENABLE
+    help
+        Enables BLE heart-rate scanning/client logic. The phone BLE gateway
+        remains available with GATEWAY_BLE_ENABLE even when this is disabled.

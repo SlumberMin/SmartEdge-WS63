@@ -1,0 +1,51 @@
+#ifndef LCD_BENCH_CONFIG_H
+#define LCD_BENCH_CONFIG_H
+#ifndef CONFIG_LCD_SPI_DATA_PIN
+#define CONFIG_LCD_SPI_DATA_PIN 9
+#endif
+#ifndef CONFIG_LCD_SPI_CLK_PIN
+#define CONFIG_LCD_SPI_CLK_PIN 7
+#endif
+#ifndef CONFIG_LCD_SPI_CS_PIN
+#define CONFIG_LCD_SPI_CS_PIN 10
+#endif
+#ifndef CONFIG_LCD_RST_PIN
+#define CONFIG_LCD_RST_PIN 8
+#endif
+#ifndef CONFIG_LCD_RS_PIN
+#define CONFIG_LCD_RS_PIN 11
+#endif
+#ifndef CONFIG_LCD_BL_PIN
+#define CONFIG_LCD_BL_PIN 2
+#endif
+#ifndef CONFIG_LCD_SPI_BUS_ID
+#define CONFIG_LCD_SPI_BUS_ID 0
+#endif
+#ifndef CONFIG_LCD_SPI_FREQ
+#define CONFIG_LCD_SPI_FREQ 26
+#endif
+#ifndef CONFIG_LCDV427_WIDTH
+#define CONFIG_LCDV427_WIDTH 240
+#endif
+#ifndef CONFIG_LCDV427_HEIGHT
+#define CONFIG_LCDV427_HEIGHT 296
+#endif
+#ifndef CONFIG_TOUCH_I2C_SCL_PIN
+#define CONFIG_TOUCH_I2C_SCL_PIN 16
+#endif
+#ifndef CONFIG_TOUCH_I2C_SDA_PIN
+#define CONFIG_TOUCH_I2C_SDA_PIN 15
+#endif
+#ifndef CONFIG_TOUCH_RST_PIN
+#define CONFIG_TOUCH_RST_PIN 13
+#endif
+#ifndef CONFIG_TOUCH_INT_PIN
+#define CONFIG_TOUCH_INT_PIN 12
+#endif
+#ifndef CONFIG_TOUCH_I2C_BUS_ID
+#define CONFIG_TOUCH_I2C_BUS_ID 1
+#endif
+#ifndef CONFIG_TOUCH_ADDR
+#define CONFIG_TOUCH_ADDR 0x15
+#endif
+#endif

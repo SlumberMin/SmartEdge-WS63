@@ -1,0 +1,115 @@
+#==============================================================================
+# 智能照明控制节点 配置 (iiczm, WS63E)
+#
+# 硬件: SCH_智能照明控制节点_2026-06-14.pdf
+#
+# GPIO_03 → 冷光PWM (当前PCB实测)
+# GPIO_01 → 暖光PWM (当前PCB实测)
+# GPIO_04 → 继电器 (光耦LTV-354T隔离)
+# GPIO_05 → 拨码SW1 Bit0 (地址低位)
+# GPIO_06 → CMG_OUT (扩展) / 拨码SW1 Bit1 (地址高位)
+# GPIO_08 → WS2812B 氛围灯带数据
+# GPIO_09 → 按键SW2
+# GPIO_10 → 按键SW3
+# GPIO_11 → 按键SW4
+# GPIO_13 → I2C SCL → OLED
+# GPIO_14 → I2C SDA → OLED
+#==============================================================================
+
+menu "智能照明控制节点 (iiczm)"
+
+    config IICZM_NODE_ADDR
+        hex "节点基地址"
+        default 0x01
+        range 0x01 0x0F
+        help
+            基地址 + 拨码开关值 = 实际节点地址。
+            拨码00→0x01, 01→0x02, 10→0x03, 11→0x04。
+
+# ── 双路LED恒流驱动 (PT4115) ────────────────────────────────────────────────
+
+    config IICZM_COLD_LED_PIN
+        int "冷光LED PWM引脚 (GPIO)"
+        default 3
+        help
+            GPIO_03: 当前PCB实测冷白光调光。
+
+    config IICZM_WARM_LED_PIN
+        int "暖光LED PWM引脚 (GPIO)"
+        default 1
+        help
+            GPIO_01: 当前PCB实测暖白光调光。
+
+# ── 继电器 (光耦隔离) ──────────────────────────────────────────────────────
+
+    config IICZM_RELAY_PIN
+        int "继电器控制引脚 (GPIO)"
+        default 4
+        help
+            GPIO_04: 继电器K1, 经LTV-354T光耦+MMBT3906三极管驱动。
+            低电平=吸合, 高电平=释放。
+
+# ── 拨码开关 (节点地址) ────────────────────────────────────────────────────
+
+    config IICZM_ADDR_SW_BIT0_PIN
+        int "拨码开关 Bit0 引脚 (GPIO)"
+        default 5
+        help
+            GPIO_05: 拨码SW1低位, 低电平=ON, 内部上拉。
+
+    config IICZM_ADDR_SW_BIT1_PIN
+        int "拨码开关 Bit1 引脚 (GPIO)"
+        default 6
+        help
+            GPIO_06: 拨码SW1高位, 低电平=ON, 内部上拉。
+
+# ── WS2812B 氛围灯带 ──────────────────────────────────────────────────────
+
+    config IICZM_WS2812_ENABLE
+        bool "启用WS2812B氛围灯带"
+        default y
+        help
+            30灯WS2812B RGB灯带, 单线协议。
+
+    config IICZM_WS2812_DATA_PIN
+        int "WS2812数据引脚 (GPIO)"
+        default 8
+        depends on IICZM_WS2812_ENABLE
+        help
+            GPIO_08: WS2812B数据线 (COLOR DO)。
+
+    config IICZM_WS2812_LED_COUNT
+        int "灯珠数量"
+        default 30
+        depends on IICZM_WS2812_ENABLE
+        help
+            WS2812B灯带灯珠数量。
+
+# ── 按键 ──────────────────────────────────────────────────────────────────
+
+    config IICZM_KEY_ENABLE
+        bool "启用用户按键"
+        default y
+
+    config IICZM_KEY1_PIN
+        int "按键SW2引脚 (GPIO)"
+        default 9
+        depends on IICZM_KEY_ENABLE
+        help
+            GPIO_09: KEY2, 低有效 (1k上拉+100nF去抖)。
+
+    config IICZM_KEY2_PIN
+        int "按键SW3引脚 (GPIO)"
+        default 10
+        depends on IICZM_KEY_ENABLE
+        help
+            GPIO_10: KEY3, 低有效。
+
+    config IICZM_KEY3_PIN
+        int "按键SW4引脚 (GPIO)"
+        default 11
+        depends on IICZM_KEY_ENABLE
+        help
+            GPIO_11: KEY4, 低有效。
+
+endmenu

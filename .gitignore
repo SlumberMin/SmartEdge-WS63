@@ -1,0 +1,44 @@
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Firmware build outputs
+build/
+out/
+artifacts/
+output/
+interim_binary/
+analyzerJson/
+*.fwpkg
+*.bin
+*.elf
+*.map
+*.lst
+*.log
+
+# Flutter/Dart outputs
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+app/smart_home_app/build/
+app/smart_home_app/android/.gradle/
+app/smart_home_app/**/flutter/ephemeral/
+
+# Local/generated media and temporary assets
+*.wav
+*.pcm
+*.mp4
+*.mov
+*.avi
+*.zip
+*.7z
+*.rar
+*.tmp
+
+# Python caches
+__pycache__/
+*.pyc
+

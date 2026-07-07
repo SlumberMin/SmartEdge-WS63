@@ -1,0 +1,68 @@
+#==============================================================================
+# SmartEdge WS63 Competition Project Configuration
+#==============================================================================
+
+config SMARTEDGE_SUPPORT_GATEWAY
+    bool
+    prompt "Support SmartEdge Gateway."
+    default y
+    depends on ENABLE_SMARTEDGE_WS63_SAMPLE
+    help
+        Main gateway with LCD/LVGL UI, SLE, WiFi/MQTT, BLE bridge,
+        keys, buzzer, PWM audio, SD card probe and PAJ7620U2 gesture sensor.
+
+if SMARTEDGE_SUPPORT_GATEWAY
+osource "application/samples/smartedge_ws63/gateway_ui/Kconfig"
+endif
+
+config SMARTEDGE_SUPPORT_LIGHTING_NODE
+    bool
+    prompt "Support SmartEdge Lighting Node."
+    default n
+    depends on ENABLE_SMARTEDGE_WS63_SAMPLE
+    help
+        Smart lighting node with dual color-temperature LED channels,
+        relay, keys, OLED and WS2812 strip.
+
+if SMARTEDGE_SUPPORT_LIGHTING_NODE
+osource "application/samples/smartedge_ws63/iiczm/Kconfig"
+endif
+
+config SMARTEDGE_SUPPORT_ENVIRONMENT_NODE
+    bool
+    prompt "Support SmartEdge Environment Node."
+    default n
+    depends on ENABLE_SMARTEDGE_WS63_SAMPLE
+    help
+        Environment monitor node with DHT20, BH1750/GY-302, BMP180,
+        GUVA-S12SD, DC01 PM2.5 and OLED.
+
+if SMARTEDGE_SUPPORT_ENVIRONMENT_NODE
+osource "application/samples/smartedge_ws63/envir/Kconfig"
+endif
+
+config SMARTEDGE_SUPPORT_APPLIANCE_NODE
+    bool
+    prompt "Support SmartEdge Appliance Node."
+    default n
+    depends on ENABLE_SMARTEDGE_WS63_SAMPLE
+    help
+        Appliance control node with relays, IR learn/send slots,
+        keys and RS485 configuration.
+
+if SMARTEDGE_SUPPORT_APPLIANCE_NODE
+osource "application/samples/smartedge_ws63/jdkzjd/Kconfig"
+endif
+
+config SMARTEDGE_SUPPORT_SECURITY_NODE
+    bool
+    prompt "Support SmartEdge Security Node."
+    default n
+    depends on ENABLE_SMARTEDGE_WS63_SAMPLE
+    help
+        Smart door/window security node with door magnetic sensor,
+        smoke input, water leak input, alarm button and local buzzer.
+
+if SMARTEDGE_SUPPORT_SECURITY_NODE
+osource "application/samples/smartedge_ws63/security/Kconfig"
+endif

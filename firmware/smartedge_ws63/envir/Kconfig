@@ -1,0 +1,87 @@
+#==============================================================================
+# SmartEdge environment node configuration
+#
+# Hardware reference:
+#   I2C1: SCL=GPIO16, SDA=GPIO15
+#   I2C devices: DHT20(0x38), BH1750/GY-302(0x23), BMP180(0x77), OLED(0x3C)
+#   DC01 PM2.5 sensor: UART2, MCU TX=GPIO8, MCU RX=GPIO7
+#   GUVA-S12SD UV sensor: analog output on GPIO12 / ADC_CHANNEL_5
+#==============================================================================
+
+menu "SmartEdge Environment Node"
+
+    config SAMPLE_ENVIR_NODE_ADDR
+        hex "Node address"
+        default 0x02
+        range 0x01 0x0F
+
+    config ENVIR_I2C_BUS_ID
+        int "I2C bus ID"
+        default 1
+        help
+            Shared I2C bus for DHT20, BH1750, BMP180 and OLED.
+
+    config ENVIR_I2C_BAUDRATE
+        int "I2C baudrate"
+        default 100000
+        help
+            Default 100kHz is suitable for the environment node I2C sensors.
+
+    config ENVIR_I2C_SCL_PIN
+        int "I2C SCL GPIO"
+        default 16
+
+    config ENVIR_I2C_SDA_PIN
+        int "I2C SDA GPIO"
+        default 15
+
+    config ENVIR_DHT20_ENABLE
+        bool "Enable DHT20 temperature/humidity sensor"
+        default y
+
+    config ENVIR_BH1750_ENABLE
+        bool "Enable BH1750 light sensor"
+        default y
+
+    config ENVIR_BMP180_ENABLE
+        bool "Enable BMP180 pressure sensor"
+        default y
+
+    config ENVIR_GUVA_ENABLE
+        bool "Enable GUVA-S12SD UV sensor"
+        default y
+
+    config ENVIR_GUVA_ADC_PIN
+        int "GUVA analog GPIO"
+        default 12
+        depends on ENVIR_GUVA_ENABLE
+        help
+            Hardware analog pin, kept for documentation and board checks.
+
+    config ENVIR_GUVA_ADC_CHANNEL
+        int "GUVA ADC channel"
+        default 5
+        depends on ENVIR_GUVA_ENABLE
+        help
+            WS63 ADC channel passed to uapi_adc_open_channel().
+
+    config ENVIR_DC01_ENABLE
+        bool "Enable DC01 PM2.5 sensor"
+        default y
+
+    config ENVIR_DC01_UART_BUS
+        int "DC01 UART bus ID"
+        default 2
+        depends on ENVIR_DC01_ENABLE
+
+    config ENVIR_DC01_TX_PIN
+        int "MCU TX GPIO to DC01 RXD"
+        default 8
+        depends on ENVIR_DC01_ENABLE
+
+    config ENVIR_DC01_RX_PIN
+        int "MCU RX GPIO from DC01 TXD"
+        default 7
+        depends on ENVIR_DC01_ENABLE
+
+endmenu
